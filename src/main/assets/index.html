@@ -421,6 +421,16 @@ function bodyView(){let keys=Object.keys(S.logs).filter(k=>k<=d).sort(),w=keys.f
 let fields={kg:'Kilo · kg',fat:'Yağ oranı · %',waist:'Bel · cm',chest:'Göğüs · cm',arm:'Kol · cm',neck:'Boyun · cm',shoulder:'Omuz · cm',pull:'Barfiks · tekrar',dip:'Dips · tekrar',push:'Geniş şınav',plank:'Plank · sn',km:'Koşu · km',pain:'Ağrı · 0–10'}
 return card('Fiziksel gelişim',compare(keys))+bodyStats()+nutrition()+fold('bodyInputs','Ölçümler',fmt(d),'<div class=grid4>'+Object.entries(fields).map(([k,n])=>field(k,n)).join('')+'</div>')+fold('weightHistory','Kilo seyri',w.length+' kayıt',w.slice(-8).map(k=>'<p>'+fmt(k)+' · '+kg(k)+' kg'+(S.logs[k].fat?' · '+(kg(k)*(1-S.logs[k].fat/100)).toFixed(1)+' kg yağsız kütle':'')+'</p>').join('')+(gap>=7?'<p>Son eğilim sürerse</p>'+range(4).map(i=>'<p>'+fmt(add(end,7*(i+1)))+' · '+(kg(end)+(i+1)*7*(kg(end)-kg(start))/gap).toFixed(1)+' kg</p>').join('')+'<small>Doğrusal tahmin. Yağsız kütle kas miktarını tek başına göstermez.</small>':'Son 28 gün içinde en az 7 gün arayla iki tartı kaydı gerekli.'))+fold('meals','Beslenme',dec(num(d,'kcal'))+' kcal','<div class=grid4>'+field('kcal','Günlük kcal')+'</div>'+field('food','Yemek günlüğü','text')+'<p>Metin tahmini için “150 g tavuk, 100 g pilav” biçimini kullan.</p>'+btn('Tahmini hesapla','estimate()')+'<p id=estim></p><input type=file accept="image/*" capture=environment onchange="photo(this)"><p><img id=meal src="'+(esc(L.photo)||'')+'"></p><small>İlk analiz büyük bir model indirir. Fotoğraf tarayıcıda analiz edilir. Gramı sen gir. Kalori değerleri yaklaşık ve düzenlenebilir.</small><p>'+btn('Fotoğrafı analiz et','detect()')+'</p><div id=answer></div><div class=grid4><label>Gram<input id=grams type=number oninput=calcFood()></label><label>100 g için kcal<input id=density type=number oninput=calcFood()></label></div><p id=totalFood></p>'+btn('Günlüğe ekle','addFood()')+'')}
 function photo(el,slot='photo'){let im=new Image(),l=L;if(!el.files[0])return;im.onload=()=>{let c=document.createElement('canvas');c.width=Math.max(1,Math.round(500*im.width/Math.max(im.width,im.height)));c.height=Math.max(1,Math.round(500*im.height/Math.max(im.width,im.height)));c.getContext('2d').drawImage(im,0,0,c.width,c.height);l[slot]=c.toDataURL('image/jpeg',.65);URL.revokeObjectURL(im.src);save()};im.src=URL.createObjectURL(el.files[0])}
+function academicCalendar(){
+ const fixed=CAL.filter(x=>x[5]&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[0]>=today).sort((a,b)=>(a[0]+a[2]).localeCompare(b[0]+b[2]))
+ const exam=x=>/s[ıi]nav|vize|final|bütünleme|quiz|midterm|exam/.test(x[1].toLocaleLowerCase('tr'))
+ const exams=fixed.filter(exam),classes=fixed.filter(x=>!exam(x))
+ 
+ const gap=k=>Math.round((Date.parse(k)-Date.parse(today))/86400000)
+ const render=([k,n,t],count)=>'<div class=line><span>'+esc(n)+'<br><small>'+fmt(k)+' · '+esc(t)+'</small></span>'+btn(count?(gap(k)?gap(k)+' gün':'Bugün'):'Güne git','d=&quot;'+k+'&quot;;go(0)')+'</div>'
+ return (exams.length?card('Sınavlara kalan süre',exams.sort((a,b)=>a[0].localeCompare(b[0])).map(x=>render(x,true)).join('')):'')+
+ (classes.length?fold('attendance','Üniversite dersleri',classes.length+' ders','<p>Bu saatler çalışma toplamına eklenmez.</p>'+classes.map(x=>render(x,false)).join('')):'')
+}
 function study(){
  const list=new Map(),total=[0,0],todaySum=[0,0],week=[0,0],byDate=new Map()
  const last=add(today,6)
@@ -442,7 +452,7 @@ function study(){
  }
  let summary=([m,v])=>dur(v)+' / '+dur(m)+bar(m?v/m:0)
  return '<div class=hero><small>Çalışma · Tüm plan</small><h1>'+dur(total[1])+' / '+dur(total[0])+'</h1>'+bar(total[0]?total[1]/total[0]:0)+'</div>'+
- card('Çalışma ekle · '+fmt(d),'<input id=workName type=text maxlength=96 placeholder="Konu veya proje"><div class=row><input id=workMin type=number min=1 max=1440 placeholder="Dakika">'+btn('Ekle','addWork()','pri')+'</div>')+
+ academicCalendar()+card('Çalışma ekle · '+fmt(d),'<input id=workName type=text maxlength=96 placeholder="Konu veya proje"><div class=row><input id=workMin type=number min=1 max=1440 placeholder="Dakika">'+btn('Ekle','addWork()','pri')+'</div>')+
  card('Kalan süre','<p>Bugün · '+dur(todaySum[0]-todaySum[1])+'</p><p>Bugün dahil 7 gün · '+dur(week[0]-week[1])+'</p>')+
  (lines.length?card(fmt(d),lines.join('')):'')+
  card('Konuya göre',[...list].map(([n,t])=>'<p>'+esc(n)+' · '+summary(t)+'</p>').join('')||'İlk çalışmanı ekle veya Ayarlar’dan takvim yükle.')

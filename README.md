@@ -49,3 +49,5 @@ GitHub Releases üzerinde aynı sürüme ritim.apk ve release.json dosyalarını
 ## 2.2
 Hafta görünümünde günlük ve haftalık alışkanlık yüzdeleri yer alır. Gelecek günler toplamın dışındadır.
 81 il merkezine ait hesaplanmış vakitler çevrimdışı kullanılabilir. 18 Aralık 2026 – 31 Aralık 2027 için [Saat Tarih](https://time.bumba.tr/gelistiriciler/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), 2028 için [AlAdhan](https://aladhan.com/calculation-methods) yöntem 13. Saatler dakika farklarıyla sıkıştırıldı. Resmî ilçe takvimini kontrol edin.
+
+Katılım olarak işaretlenen takvim satırları ders listesine girer. Sınav, vize, final ve quiz başlıkları için kalan gün sayısı gösterilir. Katılım süreleri çalışma toplamına eklenmez.
